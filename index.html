@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KALTRIX · focus orb</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at 30% 20%, #0c0f1c, #03050c);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        /* main card – futuristic glass panel */
+        .timer-dashboard {
+            background: rgba(12, 18, 28, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 255, 255, 0.15);
+            border-radius: 3rem;
+            box-shadow: 0 30px 50px -20px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(0, 255, 255, 0.1) inset, 0 0 30px rgba(0, 180, 255, 0.2);
+            max-width: 650px;
+            width: 100%;
+            padding: 2.5rem 2rem;
+            transition: box-shadow 0.3s ease;
+        }
+
+        .timer-dashboard:hover {
+            box-shadow: 0 30px 60px -15px #00a6ff30, 0 0 0 1.5px #0ff3 inset, 0 0 40px #00b8ff4d;
+        }
+
+        /* header + kaltrix identity */
+        .k-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            letter-spacing: 1px;
+        }
+
+        .k-logo {
+            font-weight: 500;
+            font-size: 1.4rem;
+            background: linear-gradient(135deg, #b0f0ff, #5dc9ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 8px #0ff8;
+        }
+
+        .session-badge {
+            background: rgba(0, 255, 255, 0.05);
+            border: 1px solid #0ff3;
+            border-radius: 40px;
+            padding: 0.4rem 1.2rem;
+            font-size: 0.9rem;
+            color: #a0ecff;
+            box-shadow: 0 0 8px cyan;
+            backdrop-filter: blur(4px);
+        }
+
+        /* main circular progress ring */
+        .progress-ring-container {
+            position: relative;
+            width: 260px;
+            height: 260px;
+            margin: 1rem auto 1.5rem;
+        }
+
+        .progress-ring {
+            transform: rotate(-90deg);
+            width: 100%;
+            height: 100%;
+        }
+
+        .progress-ring-circle-bg {
+            stroke: rgba(30, 60, 80, 0.5);
+            stroke-width: 6;
+            fill: transparent;
+        }
+
+        .progress-ring-circle {
+            stroke: #1fc7ff;
+            stroke-width: 8;
+            fill: transparent;
+            stroke-linecap: round;
+            stroke-dasharray: 565.48;  /* 2 * pi * 90 ≈ 565.48 */
+            stroke-dashoffset: 0;
+            filter: drop-shadow(0 0 10px #00e0ff) drop-shadow(0 0 20px #0088ff);
+            transition: stroke-dashoffset 0.2s linear;
+        }
+
+        .timer-display {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3.5rem;
+            font-weight: 300;
+            background: linear-gradient(180deg, #ffffff, #b4e6ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 4px;
+            text-shadow: 0 0 20px #0ff, 0 0 40px #0044ff;
+        }
+
+        /* input row – premium feel */
+        .input-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin: 2rem 0 2.2rem;
+        }
+
+        .minutes-input {
+            background: rgba(0, 20, 40, 0.6);
+            border: 1.5px solid #0ff5;
+            border-radius: 60px;
+            padding: 0.9rem 2rem;
+            color: #e2f0ff;
+            font-size: 1.3rem;
+            width: 170px;
+            text-align: center;
+            outline: none;
+            box-shadow: 0 0 15px #00ccff40, inset 0 0 10px #0ff2;
+            transition: all 0.2s;
+        }
+
+        .minutes-input:focus {
+            border-color: #aaf0ff;
+            box-shadow: 0 0 25px cyan, inset 0 0 10px #fff;
+        }
+
+        .minutes-input::placeholder {
+            color: #6c9bbb;
+            font-size: 1rem;
+        }
+
+        /* button cluster – flex grid */
+        .button-panel {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+            margin: 2.2rem 0 1.8rem;
+        }
+
+        .ctrl-btn {
+            background: rgba(10, 25, 40, 0.8);
+            border: 1px solid #0ff6;
+            color: #daf6ff;
+            font-size: 1.2rem;
+            font-weight: 400;
+            padding: 0.9rem 2rem;
+            min-width: 115px;
+            border-radius: 60px;
+            backdrop-filter: blur(8px);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px #00000060, 0 0 12px #00a6ff40;
+            letter-spacing: 0.5px;
+            flex: 1 0 auto;
+        }
+
+        .ctrl-btn:hover {
+            background: #0a263e;
+            border-color: #0ff;
+            box-shadow: 0 0 25px cyan, 0 8px 18px #000000b0;
+            transform: scale(1.02);
+            color: white;
+        }
+
+        .ctrl-btn:active {
+            transform: scale(0.98);
+        }
+
+        .motivation-message {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 400;
+            min-height: 4rem;
+            color: #b2f0ff;
+            text-shadow: 0 0 10px cyan;
+            background: rgba(0, 255, 255, 0.03);
+            padding: 1rem 2rem;
+            border-radius: 60px;
+            border: 1px dashed #0ff5;
+            backdrop-filter: blur(4px);
+            margin: 2rem 0 0.5rem;
+        }
+
+        /* pomo toggle + session counter row */
+        .feature-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+            color: #c0e6ff;
+        }
+
+        .pomo-toggle {
+            display: flex;
+            gap: 0.5rem;
+            background: rgba(0, 40, 60, 0.6);
+            padding: 0.4rem;
+            border-radius: 50px;
+            border: 1px solid cyan;
+        }
+
+        .pomo-option {
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            background: transparent;
+            color: #b0ecff;
+            cursor: pointer;
+            transition: 0.2s;
+            border: none;
+            font-weight: 400;
+        }
+
+        .pomo-option.active {
+            background: #0ff2;
+            box-shadow: 0 0 12px #0ff;
+            color: white;
+            border: 1px solid #0ffd;
+        }
+
+        .session-counter {
+            font-size: 1.1rem;
+            background: rgba(0, 255, 255, 0.06);
+            padding: 0.5rem 1.5rem;
+            border-radius: 40px;
+            border: 1px solid cyan;
+            box-shadow: 0 0 10px cyan;
+        }
+
+        /* mobile fine-tune */
+        @media (max-width: 460px) {
+            .timer-dashboard { padding: 1.5rem 1.2rem; }
+            .timer-display { font-size: 2.8rem; }
+            .ctrl-btn { padding: 0.7rem 0.5rem; min-width: 80px; }
+            .minutes-input { width: 140px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="timer-dashboard">
+
+        <!-- header with KALTRIX + session badge (bonus) -->
+        <div class="k-header">
+            <span class="k-logo">◈ KALTRIX / FOCUS</span>
+            <span class="session-badge" id="sessionBadge">sessions: 0</span>
+        </div>
+
+        <!-- circular progress + timer display -->
+        <div class="progress-ring-container">
+            <svg class="progress-ring" viewBox="0 0 200 200">
+                <!-- background ring -->
+                <circle class="progress-ring-circle-bg" cx="100" cy="100" r="90" />
+                <!-- animated progress ring -->
+                <circle class="progress-ring-circle" cx="100" cy="100" r="90" id="progressCircle" />
+            </svg>
+            <div class="timer-display" id="timerDisplay">25:00</div>
+        </div>
+
+        <!-- set minutes input -->
+        <div class="input-group">
+            <input type="number" id="minutesInput" class="minutes-input" min="0" max="999" value="25" placeholder="minutes">
+        </div>
+
+        <!-- main controls -->
+        <div class="button-panel">
+            <button class="ctrl-btn" id="startBtn">▶ START</button>
+            <button class="ctrl-btn" id="pauseBtn">⏸ PAUSE</button>
+            <button class="ctrl-btn" id="resetBtn">↺ RESET</button>
+        </div>
+
+        <!-- motivational message area (and zero message) -->
+        <div class="motivation-message" id="motivationMsg"> </div>
+
+        <!-- bonus row: pomodoro toggle + session counter (live) -->
+        <div class="feature-row">
+            <div class="pomo-toggle" id="pomoToggle">
+                <span class="pomo-option active" data-mode="work">work 25'</span>
+                <span class="pomo-option" data-mode="break">break 5'</span>
+            </div>
+            <div class="session-counter" id="sessionCounterDisplay">sessions 0</div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            "use strict";
+
+            // ---------- DOM elements ----------
+            const timerDisplay = document.getElementById('timerDisplay');
+            const minutesInput = document.getElementById('minutesInput');
+            const startBtn = document.getElementById('startBtn');
+            const pauseBtn = document.getElementById('pauseBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const motivationMsg = document.getElementById('motivationMsg');
+            const progressCircle = document.getElementById('progressCircle');
+            const sessionBadge = document.getElementById('sessionBadge');
+            const sessionCounterDisplay = document.getElementById('sessionCounterDisplay');
+
+            // pomo mode elements
+            const pomoOptions = document.querySelectorAll('.pomo-option');
+            const workOption = document.querySelector('[data-mode="work"]');
+            const breakOption = document.querySelector('[data-mode="break"]');
+
+            // ---------- sound (using Web Audio API – clean beep) ----------
+            let audioCtx = null; // create on first play (user interaction)
+            function playNotificationSound() {
+                try {
+                    if (!audioCtx) {
+                        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    }
+                    if (audioCtx.state === 'suspended') {
+                        audioCtx.resume().then(() => playBeep);
+                    } else {
+                        playBeep();
+                    }
+                } catch (e) {
+                    console.warn('audio not supported');
+                }
+
+                function playBeep() {
+                    if (!audioCtx) return;
+                    const osc = audioCtx.createOscillator();
+                    const gainNode = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.value = 880; // A5
+                    gainNode.gain.value = 0.2;
+                    gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.4);
+                    osc.connect(gainNode).connect(audioCtx.destination);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.3);
+                }
+            }
+
+            // ---------- timer state ----------
+            let totalSeconds = 25 * 60;          // default 25 min
+            let timerRunning = false;
+            let timerInterval = null;
+            let completedSessions = 0;
+
+            // current mode: 'work' or 'break'
+            let currentMode = 'work';   // work / break
+
+            // circumference for dashoffset (2 * pi * 90)
+            const circumference = 2 * Math.PI * 90; // ≈ 565.48
+
+            // ---------- helper: format MM:SS ----------
+            function formatTime(secs) {
+                const m = Math.floor(secs / 60);
+                const s = secs % 60;
+                return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+            }
+
+            // ---------- update progress ring ----------
+            function setProgress(percent) {
+                // percent 0..1 (0 = empty, 1 = full)
+                const offset = circumference * (1 - Math.min(percent, 1));
+                progressCircle.style.strokeDashoffset = offset;
+            }
+
+            // ---------- sync UI from totalSeconds ----------
+            function updateDisplayAndRing() {
+                timerDisplay.textContent = formatTime(totalSeconds);
+
+                // max seconds depends on mode
+                let maxSecs = (currentMode === 'work') ? 25 * 60 : 5 * 60;
+                const percent = totalSeconds / maxSecs;
+                setProgress(percent > 0 ? percent : 0);
+            }
+
+            // ---------- set totalSeconds based on mode & input ----------
+            function setTimerFromMode() {
+                let minutes = (currentMode === 'work') ? 25 : 5;
+                // but also respect manual input? we allow override via input field, but pomo sets default.
+                // we'll set totalSeconds = minutes*60, but keep input field updated.
+                totalSeconds = minutes * 60;
+                minutesInput.value = minutes;
+                updateDisplayAndRing();
+            }
+
+            // ---------- stop timer (clear interval, set flag) ----------
+            function stopTimer() {
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+                timerRunning = false;
+            }
+
+            // ---------- reset to current mode default ----------
+            function resetToCurrentMode() {
+                stopTimer();
+                let minutes = (currentMode === 'work') ? 25 : 5;
+                totalSeconds = minutes * 60;
+                minutesInput.value = minutes;
+                motivationMsg.innerHTML = ' '; // clear
+                updateDisplayAndRing();
+            }
+
+            // ---------- session increment & message ----------
+            function handleTimerZero() {
+                // Play sound
+                playNotificationSound();
+
+                // Show motivational message
+                motivationMsg.innerHTML = '✨ Kaltrix Session Complete 🚀';
+
+                // Increment session counter (bonus)
+                completedSessions++;
+                sessionBadge.textContent = `sessions: ${completedSessions}`;
+                sessionCounterDisplay.textContent = `sessions ${completedSessions}`;
+
+                // Auto‑restart for Pomodoro (bonus feature)
+                if (currentMode === 'work') {
+                    // switch to break
+                    currentMode = 'break';
+                    // update active tab
+                    pomoOptions.forEach(opt => opt.classList.remove('active'));
+                    if (breakOption) breakOption.classList.add('active');
+                    // set 5 min break
+                    totalSeconds = 5 * 60;
+                    minutesInput.value = 5;
+                } else {
+                    // break finished → work again (another session)
+                    currentMode = 'work';
+                    pomoOptions.forEach(opt => opt.classList.remove('active'));
+                    if (workOption) workOption.classList.add('active');
+                    totalSeconds = 25 * 60;
+                    minutesInput.value = 25;
+                }
+
+                // After switching, start timer again (auto-restart)
+                // but only if timer was running before zero? (we want auto start)
+                // pause will stay false; we stop interval and restart it.
+                stopTimer(); // ensure clean
+                timerRunning = true;
+                timerInterval = setInterval(updateCountdown, 1000);
+                updateDisplayAndRing();
+            }
+
+            // ---------- countdown tick ----------
+            function updateCountdown() {
+                if (totalSeconds <= 0) {
+                    // timer reached zero
+                    stopTimer();          // stops interval, timerRunning = false
+                    handleTimerZero();     // plays sound, switches mode & auto-restart (sets new interval)
+                    return;
+                }
+
+                totalSeconds--;
+                updateDisplayAndRing();
+
+                // if we hit zero inside this tick, we call handleTimerZero via condition above
+                if (totalSeconds === 0) {
+                    stopTimer();
+                    handleTimerZero();    // also restart & sound
+                }
+            }
+
+            // ---------- event listeners ----------
+
+            // Start button
+            startBtn.addEventListener('click', () => {
+                if (timerRunning) return; // already running
+
+                // parse minutes from input, overwrite current totalSeconds
+                let mins = parseInt(minutesInput.value, 10);
+                if (isNaN(mins) || mins < 0) mins = 0;
+                // clamp to avoid huge numbers, but keep ux
+                if (mins > 999) mins = 999;
+
+                // if mins = 0, treat specially (immediate complete?) set small seconds?
+                totalSeconds = mins * 60;
+                if (totalSeconds === 0) {
+                    // edge case: show complete and trigger
+                    motivationMsg.innerHTML = '✨ Kaltrix Session Complete 🚀';
+                    playNotificationSound();
+                    // but also keep timer at 0, ring zero
+                    updateDisplayAndRing();
+                    return;
+                }
+
+                // clear any previous message
+                motivationMsg.innerHTML = ' ';
+
+                // start interval
+                stopTimer(); // safety
+                timerRunning = true;
+                timerInterval = setInterval(updateCountdown, 1000);
+                updateDisplayAndRing();
+            });
+
+            // Pause button
+            pauseBtn.addEventListener('click', () => {
+                stopTimer(); // sets running false & clears interval
+                timerRunning = false;
+            });
+
+            // Reset button
+            resetBtn.addEventListener('click', () => {
+                stopTimer();
+                // reset to current mode default (work 25, break 5)
+                resetToCurrentMode();
+                // don't increment session
+                motivationMsg.innerHTML = ' ';
+            });
+
+            // Pomodoro toggle (work/break)
+            pomoOptions.forEach(opt => {
+                opt.addEventListener('click', (e) => {
+                    const mode = e.target.dataset.mode;
+                    if (!mode) return;
+                    // update active UI
+                    pomoOptions.forEach(o => o.classList.remove('active'));
+                    e.target.classList.add('active');
+
+                    // stop any running timer
+                    stopTimer();
+                    timerRunning = false;
+
+                    // set new mode
+                    currentMode = mode;
+                    let mins = (mode === 'work') ? 25 : 5;
+                    totalSeconds = mins * 60;
+                    minutesInput.value = mins;
+                    motivationMsg.innerHTML = ' ';
+                    updateDisplayAndRing();
+                });
+            });
+
+            // manual input change – reflect on totalSeconds if timer not running
+            minutesInput.addEventListener('input', function() {
+                if (!timerRunning) {
+                    let mins = parseInt(this.value, 10);
+                    if (isNaN(mins) || mins < 0) mins = 0;
+                    totalSeconds = mins * 60;
+                    updateDisplayAndRing();
+                }
+                // if timer running, we ignore to avoid desync (but keep visual clean)
+            });
+
+            // Initialize on page load
+            (function init() {
+                // default work mode 25:00
+                totalSeconds = 30 * 60;
+                minutesInput.value = 30;
+                updateDisplayAndRing();
+                motivationMsg.innerHTML = ' ';
+                sessionBadge.textContent = `sessions: 0`;
+                sessionCounterDisplay.textContent = `sessions 0`;
+                progressCircle.style.strokeDashoffset = 0; // full ring at start
+                setProgress(1); // full
+            })();
+
+        })();
+    </script>
+</body>
+</html>
